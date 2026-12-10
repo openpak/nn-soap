@@ -2,6 +2,7 @@
 
 const router = require('express').Router();
 const fs = require('fs-extra');
+const ecsFs = require('node:fs');
 const xmlbuilder = require('xmlbuilder');
 const logger = require('../../logger');
 
@@ -139,11 +140,7 @@ router.post('/', (request, response) => {
 							ErrorCode: '0',
 							ServiceStandbyMode: 'false',
 							ETickets: [ ticket ],
-							Certs: [
-								'REDACTED_BROADON_CERT',
-
-								'REDACTED_BROADON_CERT'
-							]
+							Certs: (() => { try { const f = process.env.SOAP_ECS_CERTS_FILE || '/app/src/titles/ecs-certs.json'; return ecsFs.existsSync(f) ? JSON.parse(ecsFs.readFileSync(f, 'utf8')) : []; } catch { return []; } })()
 						}
 					}
 				}
